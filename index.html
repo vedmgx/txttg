@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор ссылок TG и WA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* min-height лучше для форм, которые могут расти */
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            box-sizing: border-box;
+        }
+        h2 {
+            margin-top: 0;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            resize: vertical;
+        }
+        .main-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            margin-top: 5px;
+            margin-bottom: 25px;
+        }
+        .main-btn:hover {
+            background-color: #555;
+        }
+        
+        /* Стили для блоков результатов */
+        .result-block {
+            background-color: #f8f9fa;
+            border-left: 4px solid #ccc;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 4px 4px 0;
+        }
+        .result-block.tg {
+            border-left-color: #0088cc;
+        }
+        .result-block.wa {
+            border-left-color: #25D366;
+        }
+        .result-block textarea {
+            background-color: #fff;
+            cursor: text;
+            margin-bottom: 10px;
+        }
+        .copy-btn {
+            width: 100%;
+            padding: 8px;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: none; /* Скрыты по умолчанию */
+            transition: background-color 0.2s;
+        }
+        .btn-tg { background-color: #0088cc; }
+        .btn-tg:hover { background-color: #0077b5; }
+        
+        .btn-wa { background-color: #25D366; }
+        .btn-wa:hover { background-color: #128C7E; }
+
+        .copy-btn.success { background-color: #28a745 !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Генератор ссылок</h2>
+        
+        <div class="input-group">
+            <label for="tgContact">Telegram (никнейм):</label>
+            <input type="text" id="tgContact" placeholder="например: durov">
+        </div>
+
+        <div class="input-group">
+            <label for="waContact">WhatsApp (номер телефона):</label>
+            <input type="text" id="waContact" placeholder="например: 79991234567">
+        </div>
+
+        <div class="input-group">
+            <label for="messageText">Текст сообщения:</label>
+            <textarea id="messageText" rows="4" placeholder="Введите ваш текст..."></textarea>
+        </div>
+
+        <button class="main-btn" onclick="generateLinks()">Создать ссылки</button>
+
+        <div class="result-block tg">
+            <label for="tgResult" style="color: #0088cc;">Ссылка Telegram:</label>
+            <textarea id="tgResult" rows="2" readonly placeholder="Здесь появится ссылка..."></textarea>
+            <button id="copyTgBtn" class="copy-btn btn-tg" onclick="copyLink('tg')">Копировать Telegram</button>
+        </div>
+
+        <div class="result-block wa">
+            <label for="waResult" style="color: #25D366;">Ссылка WhatsApp:</label>
+            <textarea id="waResult" rows="2" readonly placeholder="Здесь появится ссылка..."></textarea>
+            <button id="copyWaBtn" class="copy-btn btn-wa" onclick="copyLink('wa')">Копировать WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        function generateLinks() {
+            let tgContact = document.getElementById('tgContact').value.trim();
+            let waContact = document.getElementById('waContact').value.trim();
+            let text = document.getElementById('messageText').value;
+
+            // Кодируем текст один раз для обеих ссылок
+            let encodedText = encodeURIComponent(text);
+
+            // Обработка Telegram
+            let tgResultField = document.getElementById('tgResult');
+            let copyTgBtn = document.getElementById('copyTgBtn');
+            
+            if (tgContact) {
+                if (tgContact.startsWith('@')) {
+                    tgContact = tgContact.substring(1);
+                }
+                tgResultField.value = `https://t.me/${tgContact}?text=${encodedText}`;
+                copyTgBtn.style.display = 'block';
+            } else {
+                tgResultField.value = '';
+                copyTgBtn.style.display = 'none';
+            }
+
+            // Обработка WhatsApp
+            let waResultField = document.getElementById('waResult');
+            let copyWaBtn = document.getElementById('copyWaBtn');
+
+            if (waContact) {
+                // Оставляем только цифры
+                let cleanWaContact = waContact.replace(/[^0-9]/g, '');
+                if (cleanWaContact) {
+                    waResultField.value = `https://wa.me/${cleanWaContact}?text=${encodedText}`;
+                    copyWaBtn.style.display = 'block';
+                } else {
+                    waResultField.value = '';
+                    copyWaBtn.style.display = 'none';
+                }
+            } else {
+                waResultField.value = '';
+                copyWaBtn.style.display = 'none';
+            }
+        }
+
+        // Универсальная функция копирования, принимающая платформу (tg или wa)
+        function copyLink(platform) {
+            let resultField = document.getElementById(`${platform}Result`);
+            let copyBtn = document.getElementById(`copy${platform.charAt(0).toUpperCase() + platform.slice(1)}Btn`);
+            let textToCopy = resultField.value;
+
+            if (!textToCopy) return;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                let originalText = copyBtn.innerText;
+                copyBtn.innerText = 'Скопировано!';
+                copyBtn.classList.add('success');
+
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                    copyBtn.classList.remove('success'); 
+                }, 2000);
+            }).catch(err => {
+                console.error('Ошибка при копировании: ', err);
+                // Fallback для старых браузеров
+                resultField.select();
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+            });
+        }
+    </script>
+
+</body>
+</html>
